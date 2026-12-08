@@ -2,7 +2,9 @@ package com.example.convergencesoftwarerecruitingbe.domain.locker.controller.adm
 
 import com.example.convergencesoftwarerecruitingbe.domain.locker.controller.admin.docs.LockerRentalAdminControllerDocs;
 import com.example.convergencesoftwarerecruitingbe.domain.locker.dto.response.RentalHistoryResponse;
+import com.example.convergencesoftwarerecruitingbe.domain.locker.dto.response.RentalPhoneListResponse;
 import com.example.convergencesoftwarerecruitingbe.domain.locker.dto.response.RentalResponse;
+import com.example.convergencesoftwarerecruitingbe.domain.locker.enums.PhoneListScope;
 import com.example.convergencesoftwarerecruitingbe.domain.locker.enums.RentalStatus;
 import com.example.convergencesoftwarerecruitingbe.domain.locker.enums.ReturnReason;
 import com.example.convergencesoftwarerecruitingbe.domain.locker.service.LockerService;
@@ -16,6 +18,8 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
+import org.springframework.http.CacheControl;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -74,5 +78,28 @@ public class LockerRentalAdminController implements LockerRentalAdminControllerD
             @PageableDefault(size = 20, sort = "approvedAt", direction = Sort.Direction.DESC) Pageable pageable
     ) {
         return ResponseEntity.ok(rentalService.findRentalHistory(from, to, lockerId, studentIdHash, status, pageable));
+    }
+
+    @Override
+    @GetMapping(value = "/phones", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<RentalPhoneListResponse> getPhoneList(
+            @RequestParam(defaultValue = "ACTIVE") PhoneListScope scope,
+            @RequestParam(defaultValue = "7") int days
+    ) {
+        return ResponseEntity.ok()
+                .cacheControl(CacheControl.noStore())
+                .body(rentalService.getPhoneList(scope, days));
+    }
+
+    @Override
+    @GetMapping(value = "/phones/text", produces = MediaType.TEXT_PLAIN_VALUE)
+    public ResponseEntity<String> getPhoneListText(
+            @RequestParam(defaultValue = "ACTIVE") PhoneListScope scope,
+            @RequestParam(defaultValue = "7") int days
+    ) {
+        return ResponseEntity.ok()
+                .cacheControl(CacheControl.noStore())
+                .contentType(MediaType.parseMediaType("text/plain;charset=UTF-8"))
+                .body(rentalService.getPhoneList(scope, days).toPlainText());
     }
 }
